@@ -2,7 +2,7 @@
 
 import pytest
 
-import cokuyo
+import lirays
 from plant import error
 from script import SOON, later, unavailable
 
@@ -51,7 +51,7 @@ def test_one_that_is_refused_gives_its_number_to_the_next(script, oven):
     line.stored(3)
     for one in (0, 2, 3):
         published[one].result(SOON)
-    with pytest.raises(cokuyo.ServerError) as info:
+    with pytest.raises(lirays.ServerError) as info:
         published[1].result(SOON)
     assert info.value.code == "PERMISSION_DENIED"
 
@@ -60,19 +60,19 @@ def test_what_waits_too_long_says_whether_it_may_be_stored(script, oven):
     line = script.enter(0)
     unknown = later(oven.publish, 7, 1, give_up_after=0.2)
     line.published()
-    with pytest.raises(cokuyo.WriteUnknownError):
+    with pytest.raises(lirays.WriteUnknownError):
         unknown.result(SOON)
     line.stored(1)
     refused = later(oven.publish, 7, 2, give_up_after=0.5)
     line.published()
     line.not_stored(2, unavailable())
-    with pytest.raises(cokuyo.ServerError) as info:
+    with pytest.raises(lirays.ServerError) as info:
         refused.result(SOON)
     assert info.value.code == "UNAVAILABLE"
     line.drop()
     script.next_line()
     not_sent = later(oven.publish, 7, 3, give_up_after=0.2)
-    with pytest.raises(cokuyo.NotConnectedError):
+    with pytest.raises(lirays.NotConnectedError):
         not_sent.result(SOON)
 
 
@@ -90,7 +90,7 @@ def test_a_path_is_asked_once_and_again_when_its_variable_is_gone(script, oven):
     removed = later(oven.publish_all, {"/a": 1, "/b": 2})
     line.published()
     line.stored(2, unknown_variables=[8])
-    with pytest.raises(cokuyo.ServerError, match="the others are stored") as info:
+    with pytest.raises(lirays.ServerError, match="the others are stored") as info:
         removed.result(SOON)
     assert info.value.target == "/b"
 
@@ -98,7 +98,7 @@ def test_a_path_is_asked_once_and_again_when_its_variable_is_gone(script, oven):
     number, asked = line.asked("read_values")
     assert asked.paths == ["/b"]
     line.open(number, [(0, None)], what="read_values")
-    with pytest.raises(cokuyo.ServerError) as info:
+    with pytest.raises(lirays.ServerError) as info:
         missing.result(SOON)
     assert info.value.code == "NOT_FOUND"
 
@@ -133,8 +133,8 @@ def test_commands_are_taken_again_after_a_cut(script, oven):
 
     line.update(asked.subscription, 6, [], removed=[7, 8])
     for _ in range(2):
-        assert isinstance(commands.next(SOON), cokuyo.Lost)
-    with pytest.raises(cokuyo.NothingLeftError):
+        assert isinstance(commands.next(SOON), lirays.Lost)
+    with pytest.raises(lirays.NothingLeftError):
         commands.next(SOON)
 
 
@@ -143,12 +143,12 @@ def test_one_that_is_replaced_leaves_its_place(script, oven):
     pending = later(oven.publish, 7, 1)
     line.published()
     line.goodbye("REPLACED")
-    with pytest.raises(cokuyo.WriteUnknownError):
+    with pytest.raises(lirays.WriteUnknownError):
         pending.result(SOON)
-    with pytest.raises(cokuyo.ReplacedError):
+    with pytest.raises(lirays.ReplacedError):
         oven.publish(7, 2)
     assert oven.connection.state == "lost"
-    assert isinstance(oven.connection.error, cokuyo.ReplacedError)
+    assert isinstance(oven.connection.error, lirays.ReplacedError)
     assert script.is_left_alone(1.5)
 
 
@@ -166,7 +166,7 @@ def test_one_that_is_revoked_stops(script, oven):
     line.goodbye("REVOKED")
     while oven.connection.state == "open":
         pass
-    with pytest.raises(cokuyo.ServerError) as info:
+    with pytest.raises(lirays.ServerError) as info:
         oven.publish(7, 3)
     assert info.value.code == "UNAUTHENTICATED"
     assert script.is_left_alone(1.5)

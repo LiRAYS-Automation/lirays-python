@@ -6,12 +6,12 @@ from collections import deque
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, TypeVar
 
-from cokuyo import _protocol as wire
-from cokuyo._engine import LOG
-from cokuyo._errors import InvalidError, ServerError, another_answer
-from cokuyo._feed import MAX_ITEMS, Followed, Names, each, removed, variables_error
-from cokuyo._latest import nothing_left
-from cokuyo._values import (
+from lirays import _protocol as wire
+from lirays._engine import LOG
+from lirays._errors import InvalidError, ServerError, another_answer
+from lirays._feed import MAX_ITEMS, Followed, Names, each, removed, variables_error
+from lirays._latest import nothing_left
+from lirays._values import (
     Batch,
     Change,
     Command,
@@ -29,7 +29,7 @@ from cokuyo._values import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from cokuyo._live import Live
+    from lirays._live import Live
 
 N = TypeVar("N")
 

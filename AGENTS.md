@@ -1,13 +1,13 @@
-# cokuyo-python: instructions for agents
+# lirays-python: instructions for agents
 
-This repository holds the official Python SDK of Cokuyo, the package `cokuyo` on PyPI. It
+This repository holds the official Python SDK of LiRAYS, the package `lirays` on PyPI. It
 is all Python, and shares only the protocol with the SDKs for other languages. It is open
 source under the MIT license.
 
 ## Layout
 
 ```
-python/cokuyo/       what programs use, with its types and its documentation
+python/lirays/       what programs use, with its types and its documentation
   _client.py         connect, Client, Driver and what they follow
   _values.py         values and news
   _history.py        the past values, and their download
@@ -33,8 +33,8 @@ examples/            programs that connect to a real server
 
 ## Rules
 
-- When the network fails, every SDK of Cokuyo does the same: connecting again, catching up
-  and writing only once. A change of that here goes to `cokuyo-rust` and `cokuyo-js` too.
+- When the network fails, every SDK of LiRAYS does the same: connecting again, catching up
+  and writing only once. A change of that here goes to `lirays-rust` and `lirays-js` too.
 - What a dependency needs, everybody who installs the SDK needs: only what is all Python, or
   works without its compiled part, and as few as possible.
 - Everything of the network happens in the thread of `Engine`, and only there. What a program
@@ -48,13 +48,13 @@ examples/            programs that connect to a real server
 - Tokens and passwords are never logged or shown.
 - Generated code is never committed.
 - Every public item has a docstring. Other comments are few, for what is not obvious.
-- Nothing here may depend on private Cokuyo code. Keep private details out of files, issues
+- Nothing here may depend on private LiRAYS code. Keep private details out of files, issues
   and pull requests: this repository is public.
 - Write everything in English.
 
 ## Releasing
 
-1. In a pull request, change the version in `python/cokuyo/_version.py`, and add it to
+1. In a pull request, change the version in `python/lirays/_version.py`, and add it to
    `CHANGELOG.md`.
 2. Once it is merged, push the tag `v<version>` on that commit of `main`.
    `.github/workflows/publish.yml` checks it, builds it, tests what was built and

@@ -4,17 +4,17 @@ import random
 from enum import IntEnum
 
 import pytest
-from cokuyo.v1 import (  # noqa: F401
+from google.protobuf import descriptor, descriptor_pool, message_factory
+from lirays.v1 import (  # noqa: F401
     auth_service_pb2,
     events_service_pb2,
     history_service_pb2,
     live_pb2,
 )
-from google.protobuf import descriptor, descriptor_pool, message_factory
 
-from cokuyo import _protocol as wire
-from cokuyo._publisher import readings
-from cokuyo._wire import DecodeError, Message, varint
+from lirays import _protocol as wire
+from lirays._publisher import readings
+from lirays._wire import DecodeError, Message, varint
 
 MESSAGES = [
     one for one in vars(wire).values() if isinstance(one, type) and one is not Message
@@ -48,7 +48,7 @@ def original():
     }
 
     def give(name):
-        found = pool.FindMessageTypeByName(f"cokuyo.v1.{name}")
+        found = pool.FindMessageTypeByName(f"lirays.v1.{name}")
         return message_factory.GetMessageClass(found), names
 
     return give
@@ -64,6 +64,9 @@ def fill(message, names, chance, depth=0):
         for _ in range(count):
             if kind == "message":
                 there = getattr(message, field.name)
+                if field.message_type.GetOptions().map_entry:
+                    there[chance.choice(NUMBERS["string"])] = "a"
+                    continue
                 inside = there.add() if field.is_repeated else there
                 inside.SetInParent()
                 fill(inside, names, chance, depth + 1)
@@ -157,7 +160,7 @@ def test_the_enums_are_those_of_the_protocol(original):
     assert enums
     for enum in enums:
         there = descriptor_pool.Default().FindEnumTypeByName(
-            f"cokuyo.v1.{enum.__name__}"
+            f"lirays.v1.{enum.__name__}"
         )
         numbers = {one.name: one.number for one in there.values}
         assert {one.name: int(one) for one in enum} == numbers

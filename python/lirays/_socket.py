@@ -14,10 +14,10 @@ from websockets.frames import Frame, Opcode
 from websockets.protocol import State
 from websockets.uri import parse_uri
 
-from cokuyo import _protocol as wire
-from cokuyo._auth import CLIENT
-from cokuyo._engine import LOG
-from cokuyo._errors import (
+from lirays import _protocol as wire
+from lirays._auth import CLIENT
+from lirays._engine import LOG
+from lirays._errors import (
     Error,
     InvalidError,
     NoAnswerError,
@@ -30,14 +30,14 @@ from cokuyo._errors import (
     not_understood,
     read_error,
 )
-from cokuyo._rest import CONNECTING, open_stream
-from cokuyo._version import __version__
-from cokuyo._wire import DecodeError
+from lirays._rest import CONNECTING, open_stream
+from lirays._version import __version__
+from lirays._wire import DecodeError
 
 if TYPE_CHECKING:
     from asyncio import StreamReader, StreamWriter
 
-    from cokuyo._auth import Auth, Token
+    from lirays._auth import Auth, Token
 
 _PATH = "/api/v1/live"
 
@@ -68,7 +68,7 @@ _BINARY = (Opcode.BINARY, Opcode.CONT)
 _PONG = wire.ClientMessage(pong=wire.Pong()).encode()
 
 # What `websockets` would log has the token inside.
-_NO_LOG = logging.Logger("cokuyo.socket", logging.CRITICAL)  # noqa: LOG001
+_NO_LOG = logging.Logger("lirays.socket", logging.CRITICAL)  # noqa: LOG001
 
 Reason = wire.GoodbyeReason
 

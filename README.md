@@ -1,29 +1,29 @@
-# cokuyo
+# lirays
 
-The Python SDK of [Cokuyo](https://github.com/Cokuyo), a SCADA platform. It follows,
+The Python SDK of [LiRAYS Scada](https://github.com/LiRAYS-Automation), a SCADA platform. It follows,
 reads and writes the variables of a plant, and gives their history. It also connects a
 machine or a system of your own as a driver.
 
 ```sh
-pip install cokuyo
+pip install lirays
 ```
 
 ```python
-import cokuyo
+import lirays
 
-with cokuyo.connect("https://planta-norte", token=token) as plant:
+with lirays.connect("https://planta-norte", token=token) as plant:
     plant.write("/north/pump1/start", True)
     print(plant.read("/north/line1/temperature").value)
 
     for news in plant.follow(["/north/line1/temperature"]):
         match news:
-            case cokuyo.Update(name, _, value, is_current):
+            case lirays.Update(name, _, value, is_current):
                 print(name, value, "up to date:", is_current)
-            case cokuyo.Lost(name, error):
+            case lirays.Lost(name, error):
                 print(name, "is no longer followed:", error)
 ```
 
-It does the same as the SDKs of Cokuyo for other languages when the network fails. The
+It does the same as the SDKs of LiRAYS for other languages when the network fails. The
 administration of a plant (its tree, users and roles) is not in it yet. Until version 1.0,
 anything may change.
 
@@ -33,15 +33,15 @@ processor.
 ## A driver of your own
 
 A program that reads a machine or a system by itself registers as an **External driver** in
-Cokuyo, which gives it a token. It uses only the variables in the table of that driver.
+LiRAYS, which gives it a token. It uses only the variables in the table of that driver.
 
 ```python
-with cokuyo.connect_driver("https://planta-norte", token=token) as oven:
+with lirays.connect_driver("https://planta-norte", token=token) as oven:
     oven.publish("/north/oven/temperature", 21.5)
 
     # What people and other programs write, to take it to the device.
     for news in oven.commands("/north/oven/target"):
-        if isinstance(news, cokuyo.Command):
+        if isinstance(news, lirays.Command):
             try:
                 heat_to(news.value.data)
             except OvenError as error:
@@ -79,7 +79,7 @@ every 30 seconds.
 To go on after a restart of the program, keep `last_seq` with your own data and give it to
 `follow_every(..., after=last_seq)`. The SDK keeps nothing on disk.
 
-What happens with the connection goes to the logger `cokuyo` of
+What happens with the connection goes to the logger `lirays` of
 [`logging`](https://docs.python.org/3/library/logging.html).
 
 ## The alarms
@@ -150,9 +150,9 @@ has its own:
 
 ```python
 # The authority of the plant.
-cokuyo.connect("planta-norte", token=token, authorities=Path("plant.crt").read_text())
-# Or the key of the server, whose fingerprint `cokuyo-server init` shows.
-cokuyo.connect("planta-norte", token=token, key="3A:5F:...")
+lirays.connect("planta-norte", token=token, authorities=Path("plant.crt").read_text())
+# Or the key of the server, whose fingerprint `lirays-server init` shows.
+lirays.connect("planta-norte", token=token, key="3A:5F:...")
 ```
 
 ## Threads, asyncio and processes
@@ -168,8 +168,8 @@ used from several threads.
 
 ## Examples
 
-They read the address, the token and the fingerprint of the key from `COKUYO_ADDRESS`,
-`COKUYO_TOKEN` and, if it is needed, `COKUYO_KEY`.
+They read the address, the token and the fingerprint of the key from `LIRAYS_ADDRESS`,
+`LIRAYS_TOKEN` and, if it is needed, `LIRAYS_KEY`.
 
 ```sh
 python examples/watch.py /north/line1/temperature
@@ -187,4 +187,4 @@ python examples/driver.py /north/oven
 
 ## License
 
-MIT; see [LICENSE](https://github.com/Cokuyo/cokuyo-python/blob/main/LICENSE).
+MIT; see [LICENSE](https://github.com/LiRAYS-Automation/lirays-python/blob/main/LICENSE).

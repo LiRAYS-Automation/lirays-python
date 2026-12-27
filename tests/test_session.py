@@ -10,8 +10,8 @@ from aiohttp import web
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.x509 import load_pem_x509_certificate
 
-import cokuyo
-from cokuyo import _auth
+import lirays
+from lirays import _auth
 from plant import error
 from script import SOON, Script, later
 
@@ -51,20 +51,20 @@ def test_a_token_ends_also_while_the_machine_sleeps(script, monkeypatch):
 
 def test_many_at_once_ask_for_the_next_session_only_once(script):
     script.tokens_last = -5
-    with cokuyo.connect(script.address, email="a@b.c", password="secret") as client:
+    with lirays.connect(script.address, email="a@b.c", password="secret") as client:
         script.tokens_last = 900
         script.login_takes = 0.2
         # Nobody asks at that address for the history, so it is another thing.
         asked = [later(client.history, 7, "2026-01-01") for _ in range(8)]
         for one in asked:
-            with pytest.raises(cokuyo.NotUnderstoodError, match="404"):
+            with pytest.raises(lirays.NotUnderstoodError, match="404"):
                 one.result(SOON)
     assert len(script.logins) == 2
     assert script.logins[1].refresh_token == "refresh-1"
 
 
 def test_a_session_that_ended_ends_what_is_followed(script):
-    with cokuyo.connect(script.address, email="a@b.c", password="secret") as client:
+    with lirays.connect(script.address, email="a@b.c", password="secret") as client:
         following = later(client.follow, 7)
         line = script.enter()
         line.open(line.asked("subscribe")[0], [(7, 20)])
@@ -74,21 +74,21 @@ def test_a_session_that_ended_ends_what_is_followed(script):
         line.goodbye("REVOKED")
         assert following.next(SOON).is_current is False
         for _ in range(2):
-            with pytest.raises(cokuyo.SessionEndedError):
+            with pytest.raises(lirays.SessionEndedError):
                 following.next(SOON)
-        with pytest.raises(cokuyo.SessionEndedError):
+        with pytest.raises(lirays.SessionEndedError):
             client.write(7, 1)
 
 
 def test_the_secrets_are_not_logged(script, caplog):
     caplog.set_level(0)
-    with cokuyo.connect(script.address, email="a@b.c", password="secret") as client:
+    with lirays.connect(script.address, email="a@b.c", password="secret") as client:
         later(client.read, 7)
         line = script.enter()
         line.asked("read_values")
         line.drop()
         script.enter()
-    said = [one for one in caplog.records if one.name.startswith("cokuyo")]
+    said = [one for one in caplog.records if one.name.startswith("lirays")]
     assert said
     for one in said:
         assert not {"secret", "access-1", "refresh-1"} & set(one.getMessage().split())
@@ -110,7 +110,7 @@ def test_the_secrets_are_not_logged(script, caplog):
 )
 def test_a_server_that_is_another_thing_is_not_understood(script, answer, expected):
     script.answer = answer
-    with pytest.raises(cokuyo.NotUnderstoodError, match=expected):
+    with pytest.raises(lirays.NotUnderstoodError, match=expected):
         script.connect()
 
 
@@ -141,10 +141,10 @@ def secure(authority):
 
 def test_a_server_that_nobody_knows_is_not_trusted(secure):
     script, key = secure
-    with pytest.raises(cokuyo.UntrustedError) as info:
+    with pytest.raises(lirays.UntrustedError) as info:
         script.connect()
     assert info.value.fingerprint == key
-    with pytest.raises(cokuyo.UntrustedError) as info:
+    with pytest.raises(lirays.UntrustedError) as info:
         script.connect(key="00" * 32)
     assert info.value.fingerprint == key
     assert script.logins == []
@@ -165,8 +165,8 @@ def test_the_name_of_the_server_is_looked_at(secure, authority):
     script, _ = secure
     pem = authority.cert_pem.bytes()
     address = script.address.replace("localhost", "127.0.0.1")
-    with pytest.raises(cokuyo.UntrustedError):
-        cokuyo.connect(address, token="token", authorities=pem)
+    with pytest.raises(lirays.UntrustedError):
+        lirays.connect(address, token="token", authorities=pem)
     assert script.logins == []
 
 

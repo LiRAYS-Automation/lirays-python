@@ -4,8 +4,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-import cokuyo
-from cokuyo import ChainProblem, Event, EventAuthor, EventObject, Verified
+import lirays
+from lirays import ChainProblem, Event, EventAuthor, EventObject, Verified
 
 
 def at(seconds):
@@ -15,7 +15,7 @@ def at(seconds):
 @pytest.fixture
 def events(client):  # noqa: ARG001
     """Give the messages of the events, once they are made."""
-    from cokuyo.v1 import events_pb2  # noqa: PLC0415
+    from lirays.v1 import events_pb2  # noqa: PLC0415
 
     return events_pb2
 
@@ -161,9 +161,9 @@ def test_checks_a_chain(plant, client, events):
 )
 def test_says_what_is_wrong_before_asking(plant, client, wrong):
     asked = len(plant.asked)
-    with pytest.raises(cokuyo.InvalidError):
+    with pytest.raises(lirays.InvalidError):
         client.events(**wrong)
-    with pytest.raises(cokuyo.InvalidError):
+    with pytest.raises(lirays.InvalidError):
         client.verify_events("both")
     with pytest.raises(TypeError):
         client.events(color="red")

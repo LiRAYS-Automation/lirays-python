@@ -4,8 +4,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-import cokuyo
-from cokuyo import Command, Quality
+import lirays
+from lirays import Command, Quality
 
 TIME = datetime(2023, 11, 14, 22, 13, 20, 123456, tzinfo=timezone.utc)
 
@@ -46,15 +46,15 @@ def test_publishes_values_and_qualities(plant, driver):
 def test_says_what_cannot_be_published(plant, driver):
     from plant import error  # noqa: PLC0415
 
-    with pytest.raises(cokuyo.ServerError) as caught:
+    with pytest.raises(lirays.ServerError) as caught:
         driver.publish("/north/none", 1)
     assert (caught.value.code, caught.value.target) == ("NOT_FOUND", "/north/none")
-    with pytest.raises(cokuyo.InvalidError, match="there is no reason"):
+    with pytest.raises(lirays.InvalidError, match="there is no reason"):
         driver.publish(1, 1, quality=Quality.BAD, reason="TIRED")
-    with pytest.raises(cokuyo.InvalidError, match="needs no reason"):
+    with pytest.raises(lirays.InvalidError, match="needs no reason"):
         driver.publish(1, 1, reason="STALE")
     plant.refuse = error("PERMISSION_DENIED", "it is not in the table")
-    with pytest.raises(cokuyo.ServerError, match="not in the table"):
+    with pytest.raises(lirays.ServerError, match="not in the table"):
         driver.publish(1, 1)
 
 
@@ -66,7 +66,7 @@ def test_goes_on_after_a_cut(plant, driver):
     assert readings(again)[0].quality.quality == 1
     assert readings(last)[0].value.data.int_value == 13
     plant.is_silent = True
-    with pytest.raises(cokuyo.WriteUnknownError):
+    with pytest.raises(lirays.WriteUnknownError):
         driver.publish(1, 14, give_up_after=0.2)
 
 
@@ -79,7 +79,7 @@ def test_takes_commands_and_answers_them(plant, driver):
         assert isinstance(first, Command)
         assert (first.name, first.id, first.value.data) == ("/north/speed", 1, 30)
         first.applied()
-        with pytest.raises(cokuyo.InvalidError, match="answered already"):
+        with pytest.raises(lirays.InvalidError, match="answered already"):
             first.failed("too late")
         next(commands).failed(ValueError("the arm is blocked"))
         applied, failed = (
@@ -89,10 +89,10 @@ def test_takes_commands_and_answers_them(plant, driver):
         assert (failed.applied, failed.failure) == (False, "the arm is blocked")
         plant.remove(1)
         lost = commands.next()
-        assert isinstance(lost, cokuyo.Lost)
-        with pytest.raises(cokuyo.NothingLeftError):
+        assert isinstance(lost, lirays.Lost)
+        with pytest.raises(lirays.NothingLeftError):
             commands.next()
-    with pytest.raises(cokuyo.VariablesError):
+    with pytest.raises(lirays.VariablesError):
         driver.commands("/north/none")
 
 
@@ -103,5 +103,5 @@ def test_reads_and_follows_and_does_not_write(driver):
     assert driver.connection.state == "open"
     assert not hasattr(driver, "write")
     driver.close()
-    with pytest.raises(cokuyo.ClosedError):
+    with pytest.raises(lirays.ClosedError):
         driver.publish(1, 1)

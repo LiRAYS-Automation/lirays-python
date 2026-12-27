@@ -12,9 +12,9 @@ from dataclasses import dataclass, field
 from enum import Enum, auto
 from typing import TYPE_CHECKING, Any
 
-from cokuyo import _protocol as wire
-from cokuyo._engine import LOG, now
-from cokuyo._errors import (
+from lirays import _protocol as wire
+from lirays._engine import LOG, now
+from lirays._errors import (
     ClosedError,
     Error,
     ServerError,
@@ -26,14 +26,14 @@ from cokuyo._errors import (
     read_error,
     write_unknown,
 )
-from cokuyo._publisher import Item, Publisher
-from cokuyo._socket import Failure, Socket, Then, failure, open_socket
-from cokuyo._values import Connection
+from lirays._publisher import Item, Publisher
+from lirays._socket import Failure, Socket, Then, failure, open_socket
+from lirays._values import Connection
 
 if TYPE_CHECKING:
-    from cokuyo._auth import Auth, Token
-    from cokuyo._engine import Engine
-    from cokuyo._feed import Followed
+    from lirays._auth import Auth, Token
+    from lirays._engine import Engine
+    from lirays._feed import Followed
 
 # How long to insist when the program does not say, in seconds.
 PATIENCE = 10.0

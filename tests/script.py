@@ -8,7 +8,7 @@ import time
 from concurrent.futures import Future
 
 from aiohttp import WSMsgType, web
-from cokuyo.v1 import (
+from lirays.v1 import (
     auth_service_pb2,
     error_pb2,
     live_pb2,
@@ -17,7 +17,7 @@ from cokuyo.v1 import (
     values_pb2,
 )
 
-import cokuyo
+import lirays
 from plant import data, error
 
 SOON = 10
@@ -125,7 +125,7 @@ class Script:
         return socket
 
     def connect(self, **more):
-        return cokuyo.connect(self.address, token="token", **more)
+        return lirays.connect(self.address, token="token", **more)
 
     def next_line(self):
         """Wait for a connection, which has said nothing yet."""

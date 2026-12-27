@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from cokuyo import _protocol as wire
-from cokuyo._alarms import ActiveAlarm, AlarmNews, read_alarm
-from cokuyo._errors import another_answer
-from cokuyo._feed import Followed
-from cokuyo._latest import nothing_left
+from lirays import _protocol as wire
+from lirays._alarms import ActiveAlarm, AlarmNews, read_alarm
+from lirays._errors import another_answer
+from lirays._feed import Followed
+from lirays._latest import nothing_left
 
 if TYPE_CHECKING:
-    from cokuyo._live import Live
+    from lirays._live import Live
 
 _PRIORITIES = {"low": 1, "medium": 2, "high": 3, "critical": 4}
 

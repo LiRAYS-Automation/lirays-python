@@ -4,7 +4,7 @@ import os
 import sys
 import time
 
-import cokuyo
+import lirays
 
 HIGHEST = 300
 
@@ -12,10 +12,10 @@ HIGHEST = 300
 def main(folder: str) -> None:
     """Publish the temperature of an oven, and heat it to its target."""
     with (
-        cokuyo.connect_driver(
-            os.environ["COKUYO_ADDRESS"],
-            token=os.environ["COKUYO_TOKEN"],
-            key=os.environ.get("COKUYO_KEY"),
+        lirays.connect_driver(
+            os.environ["LIRAYS_ADDRESS"],
+            token=os.environ["LIRAYS_TOKEN"],
+            key=os.environ.get("LIRAYS_KEY"),
         ) as oven,
         oven.commands(f"{folder}/target") as commands,
     ):
@@ -25,14 +25,14 @@ def main(folder: str) -> None:
             try:
                 oven.publish(f"{folder}/temperature", now)
                 print(f"{now:.1f}")
-            except cokuyo.ReplacedError:
+            except lirays.ReplacedError:
                 raise
-            except cokuyo.Error as error:
+            except lirays.Error as error:
                 print("not published:", error)
             until = time.monotonic() + 1
             while (left := until - time.monotonic()) > 0:
                 news = commands.next(timeout=left)
-                if isinstance(news, cokuyo.Command):
+                if isinstance(news, lirays.Command):
                     if float(news.value.data) <= HIGHEST:
                         target = float(news.value.data)
                         news.applied()

@@ -3,18 +3,18 @@
 import os
 import sys
 
-import cokuyo
+import lirays
 
 
 def main() -> None:
     """Follow the variables of the command line until Ctrl+C."""
-    with cokuyo.connect(
-        os.environ["COKUYO_ADDRESS"],
-        token=os.environ["COKUYO_TOKEN"],
-        key=os.environ.get("COKUYO_KEY"),
+    with lirays.connect(
+        os.environ["LIRAYS_ADDRESS"],
+        token=os.environ["LIRAYS_TOKEN"],
+        key=os.environ.get("LIRAYS_KEY"),
     ) as plant:
         for news in plant.follow(sys.argv[1:]):
-            if isinstance(news, cokuyo.Lost):
+            if isinstance(news, lirays.Lost):
                 print(f"{news.name} is no longer followed: {news.error}")
                 continue
             note = "" if news.is_current else " (no connection)"

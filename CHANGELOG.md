@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+
+- It speaks the protocol `lirays.v1`, of LiRAYS Scada 0.9.
+- The examples read `LIRAYS_ADDRESS`, `LIRAYS_TOKEN` and `LIRAYS_KEY`.
+
 ## 0.6.0
 
 It is all Python now, instead of a layer on the Rust SDK, and programs use it as before:

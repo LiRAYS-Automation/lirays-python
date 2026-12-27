@@ -9,8 +9,8 @@ from email.utils import parsedate_to_datetime
 from typing import TYPE_CHECKING, TypeVar
 from urllib.parse import urlencode, urlsplit
 
-from cokuyo import _protocol as wire
-from cokuyo._errors import (
+from lirays import _protocol as wire
+from lirays._errors import (
     Error,
     InvalidError,
     no_answer,
@@ -18,9 +18,9 @@ from cokuyo._errors import (
     not_understood,
     read_error,
 )
-from cokuyo._tls import Tls, anyone, untrusted
-from cokuyo._version import __version__
-from cokuyo._wire import DecodeError, Message
+from lirays._tls import Tls, anyone, untrusted
+from lirays._version import __version__
+from lirays._wire import DecodeError, Message
 
 if TYPE_CHECKING:
     from asyncio import StreamReader, StreamWriter
@@ -289,7 +289,7 @@ class Http:
         lines = [
             f"{method} {path} HTTP/1.1",
             f"Host: {self.server.host}",
-            f"User-Agent: cokuyo-python/{__version__}",
+            f"User-Agent: lirays-python/{__version__}",
             f"Accept: {PROTOBUF}",
             "Connection: close",
         ]
@@ -319,7 +319,7 @@ class Http:
                 raise read_error(wire.Error.decode(content))
             except DecodeError:
                 pass
-        why = f"HTTP {response.status}, without an error of Cokuyo"
+        why = f"HTTP {response.status}, without an error of LiRAYS"
         raise not_understood(why)
 
     async def send(
@@ -334,7 +334,7 @@ class Http:
         finally:
             response.close()
         if not response.kind.startswith(PROTOBUF):
-            why = f'it is of the type "{response.kind}", and not a message of Cokuyo'
+            why = f'it is of the type "{response.kind}", and not a message of LiRAYS'
             raise not_understood(why)
         try:
             return answer.decode(body), response.server_time

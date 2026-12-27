@@ -5,8 +5,8 @@ import time
 
 import pytest
 
-import cokuyo
-from cokuyo import _live
+import lirays
+from lirays import _live
 from script import SOON, current, later, unavailable
 
 
@@ -31,7 +31,7 @@ def test_a_write_that_was_cut_is_sent_again_with_its_number_and_in_order(
         number, again, sent = written(line)
         assert (again, sent) == (write_id, value)
         line.stored_write(number, seq)
-    assert first.result(SOON) == cokuyo.Stored(7, number_of_first)
+    assert first.result(SOON) == lirays.Stored(7, number_of_first)
     assert second.result(SOON).seq == 8
 
 
@@ -40,7 +40,7 @@ def test_a_write_that_was_refused_is_not_sent_again(script, person):
     line = script.enter()
     number, *_ = written(line)
     line.reply(number, error=unavailable())
-    with pytest.raises(cokuyo.ServerError) as info:
+    with pytest.raises(lirays.ServerError) as info:
         refused.result(SOON)
     assert info.value.code == "UNAVAILABLE"
     later(person.write, 7, 60)
@@ -51,7 +51,7 @@ def test_nobody_knows_of_a_write_without_an_answer(script, person):
     unanswered = later(person.write, 7, 1, give_up_after=0.3)
     line = script.enter()
     written(line)
-    with pytest.raises(cokuyo.WriteUnknownError):
+    with pytest.raises(lirays.WriteUnknownError):
         unanswered.result(SOON)
     line.drop()
 
@@ -63,14 +63,14 @@ def test_nobody_knows_of_a_write_without_an_answer(script, person):
     line = script.enter()
     number, *_ = written(line)
     line.reply(number, error=unavailable())
-    with pytest.raises(cokuyo.WriteUnknownError):
+    with pytest.raises(lirays.WriteUnknownError):
         cut.result(SOON)
 
 
 def test_what_never_left_was_not_done(script, person):
     write = later(person.write, 7, 1, give_up_after=0.3)
     script.next_line()
-    with pytest.raises(cokuyo.NotConnectedError):
+    with pytest.raises(lirays.NotConnectedError):
         write.result(SOON)
 
 
@@ -78,7 +78,7 @@ def test_a_write_that_nobody_waits_for_is_not_sent_again(script, person):
     left = later(person.write, 7, 50, give_up_after=0.2)
     line = script.enter()
     written(line)
-    with pytest.raises(cokuyo.WriteUnknownError):
+    with pytest.raises(lirays.WriteUnknownError):
         left.result(SOON)
     line.drop()
     later(person.write, 7, 60)
@@ -92,7 +92,7 @@ def test_what_was_late_while_the_machine_slept_is_not_sent(script, person, monke
     clock = _live.now
     monkeypatch.setattr(_live, "now", lambda: clock() + 3600)
     line.welcome()
-    with pytest.raises(cokuyo.NotConnectedError):
+    with pytest.raises(lirays.NotConnectedError):
         write.result(SOON)
     assert line.is_silent()
 
@@ -141,7 +141,7 @@ def test_only_so_many_requests_wait_at_the_same_time(script, person):
 def test_what_is_too_large_is_said_and_the_rest_goes_on(script, person):
     large = later(person.write, 7, "x" * 2000)
     line = script.enter(max_message_bytes=1000)
-    with pytest.raises(cokuyo.InvalidError, match="1000 at most"):
+    with pytest.raises(lirays.InvalidError, match="1000 at most"):
         large.result(SOON)
     small = later(person.write, 7, 1)
     line.stored_write(written(line)[0], 3)
@@ -201,7 +201,7 @@ def test_following_begins_in_time_or_not_at_all(script, person):
     following = later(person.follow, 7, give_up_after=0.3)
     line = script.enter()
     number, asked = line.asked("subscribe")
-    with pytest.raises(cokuyo.NoAnswerError):
+    with pytest.raises(lirays.NoAnswerError):
         following.result(SOON)
     # It opens late, when nobody wants it.
     line.open(number, [(7, 1)])
@@ -224,7 +224,7 @@ def follow_every(script, client):
     assert not asked.every.HasField("after_seq")
     line.open(number, [(7, 20)], 100)
     following = following.result(SOON)
-    assert isinstance(following.next(SOON), cokuyo.Start)
+    assert isinstance(following.next(SOON), lirays.Start)
     return following, line, asked.subscription
 
 
@@ -323,11 +323,11 @@ def test_a_client_that_is_closed_ends_everything(script):
     write = later(client.write, 7, 1)
     written(line)
     client.close()
-    with pytest.raises(cokuyo.WriteUnknownError):
+    with pytest.raises(lirays.WriteUnknownError):
         write.result(SOON)
-    with pytest.raises(cokuyo.ClosedError):
+    with pytest.raises(lirays.ClosedError):
         following.next(SOON)
-    with pytest.raises(cokuyo.ClosedError):
+    with pytest.raises(lirays.ClosedError):
         client.read(7)
     while line.hear() is not None:
         pass
@@ -340,7 +340,7 @@ def test_nothing_stays_when_a_program_forgets_its_client(script):
     while line.hear() is not None:
         pass
     names = [one.name for one in threading.enumerate()]
-    assert names.count("cokuyo") == 1
+    assert names.count("lirays") == 1
 
 
 def test_a_variable_named_twice_is_followed_once(script, person):
@@ -363,5 +363,5 @@ def test_a_variable_named_twice_is_followed_once(script, person):
     assert names == {"/a", 7}
     line.update(asked.subscription, 2, [], removed=[7])
     assert {following.next(SOON).name for _ in range(2)} == {"/a", 7}
-    with pytest.raises(cokuyo.NothingLeftError):
+    with pytest.raises(lirays.NothingLeftError):
         following.next(SOON)

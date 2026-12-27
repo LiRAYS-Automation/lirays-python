@@ -6,17 +6,17 @@ import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal, TypeAlias, TypedDict
 
-from cokuyo import _protocol as wire
-from cokuyo._errors import InvalidError
-from cokuyo._history import Moment, Parts, moment
-from cokuyo._values import read_time
+from lirays import _protocol as wire
+from lirays._errors import InvalidError
+from lirays._history import Moment, Parts, moment
+from lirays._values import read_time
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
     from datetime import datetime
     from enum import IntEnum
 
-    from cokuyo._values import Data
+    from lirays._values import Data
 
 EventCategory: TypeAlias = Literal[
     "alarm", "system", "action", "configuration", "access"

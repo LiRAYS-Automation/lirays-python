@@ -8,7 +8,7 @@ import ssl
 
 import truststore
 
-from cokuyo._errors import InvalidError, UntrustedError
+from lirays._errors import InvalidError, UntrustedError
 
 _DIGITS = re.compile(r"[0-9a-fA-F]{64}")
 

@@ -6,18 +6,18 @@ from collections import deque
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from cokuyo import _protocol as wire
-from cokuyo._errors import (
+from lirays import _protocol as wire
+from lirays._errors import (
     Error,
     NothingLeftError,
     ServerError,
     another_answer,
 )
-from cokuyo._feed import Followed, Names, each, removed, variables_error
-from cokuyo._values import Lost, News, Update, Variable, read_value
+from lirays._feed import Followed, Names, each, removed, variables_error
+from lirays._values import Lost, News, Update, Variable, read_value
 
 if TYPE_CHECKING:
-    from cokuyo._live import Live
+    from lirays._live import Live
 
 
 @dataclass(slots=True)

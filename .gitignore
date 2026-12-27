@@ -1,4 +1,4 @@
 /dist
 /.venv
-/python/cokuyo/_protocol.py
+/python/lirays/_protocol.py
 __pycache__/

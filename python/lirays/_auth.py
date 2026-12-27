@@ -7,9 +7,9 @@ import time
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, TypeVar
 
-from cokuyo import _protocol as wire
-from cokuyo._engine import now
-from cokuyo._errors import (
+from lirays import _protocol as wire
+from lirays._engine import now
+from lirays._errors import (
     Error,
     ServerError,
     SessionEndedError,
@@ -19,11 +19,11 @@ from cokuyo._errors import (
     server_error,
     session_ended,
 )
-from cokuyo._wire import Message
+from lirays._wire import Message
 
 if TYPE_CHECKING:
-    from cokuyo._engine import Engine
-    from cokuyo._rest import File, Http
+    from lirays._engine import Engine
+    from lirays._rest import File, Http
 
 A = TypeVar("A", bound=Message)
 

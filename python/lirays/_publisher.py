@@ -11,15 +11,15 @@ from collections import deque
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from cokuyo import _protocol as wire
-from cokuyo._engine import LOG, now
-from cokuyo._errors import Error, InvalidError, ServerError, again, write_unknown
-from cokuyo._wire import double, varint
+from lirays import _protocol as wire
+from lirays._engine import LOG, now
+from lirays._errors import Error, InvalidError, ServerError, again, write_unknown
+from lirays._wire import double, varint
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
 
-    from cokuyo._values import Data
+    from lirays._values import Data
 
 # How many wait for an answer at the same time. The server does not read more than 64.
 _MAX_SENT = 40
