@@ -9,8 +9,8 @@ from fractions import Fraction
 
 import pytest
 
-import cokuyo
-from cokuyo import Quality, Reading, Value
+import lirays
+from lirays import Quality, Reading, Value
 
 TIME = datetime(2023, 11, 14, 22, 13, 20, 123456, tzinfo=timezone.utc)
 
@@ -53,7 +53,7 @@ def test_times_that_python_does_not_have(plant, client):
 
 
 def test_says_which_cannot_be_read(client):
-    with pytest.raises(cokuyo.VariablesError, match="/north/none") as caught:
+    with pytest.raises(lirays.VariablesError, match="/north/none") as caught:
         client.read(["/north/speed", "/north/none", 77])
     refused = dict(caught.value.refused)
     assert list(refused) == ["/north/none", 77]
@@ -89,7 +89,7 @@ def test_writes_several_with_their_time(plant, client):
     old = datetime(1969, 7, 20, 20, 17, 40, 1, tzinfo=timezone.utc)
     client.write(1, 1, time=old)
     assert client.read(1).value.time == old
-    with pytest.raises(cokuyo.InvalidError, match="time zone"):
+    with pytest.raises(lirays.InvalidError, match="time zone"):
         client.write(1, 1, time=datetime(2026, 1, 2))  # noqa: DTZ001
 
 
@@ -105,7 +105,7 @@ def test_a_refused_write_is_sent_once(plant, client):
         retry_after_ms=1500,
         items=[item],
     )
-    with pytest.raises(cokuyo.ServerError) as caught:
+    with pytest.raises(lirays.ServerError) as caught:
         client.write("/north/speed", 1)
     refused = pickle.loads(pickle.dumps(caught.value))  # noqa: S301
     assert (refused.code, refused.message) == ("RATE_LIMITED", "slower")
@@ -119,7 +119,7 @@ def test_a_refused_write_is_sent_once(plant, client):
 
 def test_a_write_without_an_answer(plant, client):
     plant.is_silent = True
-    with pytest.raises(cokuyo.WriteUnknownError):
+    with pytest.raises(lirays.WriteUnknownError):
         client.write(1, 5, give_up_after=0.3)
     # Once it answers again, the same write is not done twice.
     wrote = threading.Thread(target=client.write, args=(1, 6))
@@ -135,20 +135,20 @@ def test_a_write_without_an_answer(plant, client):
 
 def test_times_to_wait(plant, client):
     for wait in (-1, float("nan"), float("inf")):
-        with pytest.raises(cokuyo.InvalidError):
+        with pytest.raises(lirays.InvalidError):
             client.read(1, give_up_after=wait)
-    with pytest.raises(cokuyo.InvalidError, match="10 minutes"):
+    with pytest.raises(lirays.InvalidError, match="10 minutes"):
         client.write(1, 1, give_up_after=601)
     plant.is_down = True
-    with pytest.raises(cokuyo.NotConnectedError):
+    with pytest.raises(lirays.NotConnectedError):
         client.read(1, give_up_after=0.2)
     assert client.connection.state == "lost"
-    assert isinstance(client.connection.error, cokuyo.Error)
+    assert isinstance(client.connection.error, lirays.Error)
 
 
 def test_python_goes_on_while_it_waits(plant, client):
     def write():
-        with pytest.raises(cokuyo.WriteUnknownError):
+        with pytest.raises(lirays.WriteUnknownError):
             client.write(1, 5, give_up_after=0.5)
 
     plant.is_silent = True

@@ -4,8 +4,8 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-import cokuyo
-from cokuyo import HistoryGap, HistoryInterval, Past, Quality
+import lirays
+from lirays import HistoryGap, HistoryInterval, Past, Quality
 
 
 def at(seconds):
@@ -15,7 +15,7 @@ def at(seconds):
 @pytest.fixture
 def history(client):  # noqa: ARG001
     """Give the messages of the history, once they are made."""
-    from cokuyo.v1 import history_pb2  # noqa: PLC0415
+    from lirays.v1 import history_pb2  # noqa: PLC0415
 
     return history_pb2
 
@@ -74,7 +74,7 @@ def test_gives_intervals(plant, client, history):
         quality=Quality.BAD,
         reason="STALE",
     )
-    series = cokuyo.HistorySeries(7, "/north/speed", None, (), (day,))
+    series = lirays.HistorySeries(7, "/north/speed", None, (), (day,))
     assert past == Past(
         series=(series,),
         interval="1d",
@@ -119,7 +119,7 @@ def test_saves_only_a_whole_file(plant, client, tmp_path):
     assert ("paths", "/b") in plant.asked[-1]
 
     plant.file = [b"time,id\n", None]
-    with pytest.raises(cokuyo.NotConnectedError):
+    with pytest.raises(lirays.NotConnectedError):
         client.download_history("/a", "2026-12-01").save(path)
     assert path.read_bytes() == b"time,id\n1,7\n"
     assert list(tmp_path.iterdir()) == [path]
@@ -131,19 +131,19 @@ def test_what_is_closed_has_no_end(plant, client):
     pages = client.history_values("/a", "2026-12-01")
     client.close()
     for closed in (file, pages):
-        with pytest.raises(cokuyo.ClosedError):
+        with pytest.raises(lirays.ClosedError):
             next(closed)
 
 
 def test_says_what_is_wrong(plant, client):
     from plant import error  # noqa: PLC0415
 
-    with pytest.raises(cokuyo.InvalidError, match="time zone"):
+    with pytest.raises(lirays.InvalidError, match="time zone"):
         client.history("/a", datetime(2026, 12, 1))  # noqa: DTZ001
-    with pytest.raises(cokuyo.InvalidError, match="parquet"):
+    with pytest.raises(lirays.InvalidError, match="parquet"):
         client.download_history("/a", "2026-12-01", format="xlsx")
     assert plant.asked == [] or all(not isinstance(one, list) for one in plant.asked)
     plant.pages = [error("PERMISSION_DENIED", "no")]
-    with pytest.raises(cokuyo.ServerError) as caught:
+    with pytest.raises(lirays.ServerError) as caught:
         client.history("/a", "2026-12-01")
     assert caught.value.code == "PERMISSION_DENIED"

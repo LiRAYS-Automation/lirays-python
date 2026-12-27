@@ -1,6 +1,6 @@
-"""Writes `cokuyo/_protocol.py` from the definitions in `proto`, at each build.
+"""Writes `lirays/_protocol.py` from the definitions in `proto`, at each build.
 
-It takes only what the definitions of Cokuyo use of Protocol Buffers, and only the
+It takes only what the definitions of LiRAYS use of Protocol Buffers, and only the
 messages that the SDK needs. What it writes needs no other package, and is much faster
 than the Python version of `protobuf`, the only one that some systems have.
 """
@@ -14,8 +14,8 @@ from typing import Any, NamedTuple
 
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
-DEFINITIONS = Path("proto/cokuyo/v1")
-WRITTEN = Path("python/cokuyo/_protocol.py")
+DEFINITIONS = Path("proto/lirays/v1")
+WRITTEN = Path("python/lirays/_protocol.py")
 
 # These, and what they have inside, are written: how to send the first ones, and how to
 # read the others.
@@ -171,9 +171,12 @@ class Reader:
     def read_field(self, first: str, *, in_oneof: bool) -> Field:
         label = first if first in {"optional", "repeated"} else ""
         kind = self.next() if label else first
-        if kind in {"message", "enum", "map", "group"}:
+        if kind in {"message", "enum", "group"}:
             message = f"{kind!r} inside a message is not known"
             raise ValueError(message)
+        if kind == "map":
+            while kind[-1] != ">":
+                kind += self.next()
         name = self.next()
         name = f"{name}_" if iskeyword(name) else name
         self.expect("=")
@@ -228,8 +231,8 @@ class Writer:
             "from enum import IntEnum",
             "from typing import ClassVar",
             "",
-            "from cokuyo._wire import Message, more, signed, skip, varint",
-            "from cokuyo._wire import double, fixed64, read_double, read_fixed64",
+            "from lirays._wire import Message, more, signed, skip, varint",
+            "from lirays._wire import double, fixed64, read_double, read_fixed64",
         ]
         for name in sorted(sent | received):
             if name in self.found.enums:
@@ -254,10 +257,15 @@ class Writer:
             reached.add(name)
             if name in self.found.messages:
                 pending += [one.type for one in self.fields(name)]
+            elif name not in self.found.enums:
+                message = f"nothing here says how to send {name!r}"
+                raise ValueError(message)
         return reached
 
     def fields(self, message: str) -> list[Field]:
         fields = self.found.messages[message]
+        # The SDK uses none of the maps, and skips them.
+        fields = [one for one in fields if not one.type.startswith("map<")]
         fields = [one for one in fields if one.name not in LEFT_OUT]
         return sorted(fields, key=lambda one: one.number)
 

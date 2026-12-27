@@ -3,13 +3,13 @@ requires = ["hatchling>=1.33"]
 build-backend = "hatchling.build"
 
 [project]
-name = "cokuyo"
-description = "Client of the Cokuyo SCADA platform: follow, read and write the variables of a plant."
+name = "lirays"
+description = "Client of the LiRAYS Scada platform: follow, read and write the variables of a plant."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
-keywords = ["cokuyo", "scada", "industrial", "automation", "iot"]
+keywords = ["lirays", "scada", "industrial", "automation", "iot"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -26,38 +26,38 @@ dependencies = [
 dynamic = ["version"]
 
 [project.urls]
-Repository = "https://github.com/Cokuyo/cokuyo-python"
-Changelog = "https://github.com/Cokuyo/cokuyo-python/blob/main/CHANGELOG.md"
+Repository = "https://github.com/LiRAYS-Automation/lirays-python"
+Changelog = "https://github.com/LiRAYS-Automation/lirays-python/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 test = ["aiohttp>=3.14", "grpcio-tools>=1.86", "pytest>=9.2", "trustme>=1.2"]
 lint = ["mypy>=2.5", "ruff>=0.17.8"]
 
 [tool.hatch.version]
-path = "python/cokuyo/_version.py"
+path = "python/lirays/_version.py"
 
-# It writes `cokuyo/_protocol.py`, which is not in the repository.
+# It writes `lirays/_protocol.py`, which is not in the repository.
 [tool.hatch.build.hooks.custom]
 
 [tool.hatch.build.targets.sdist]
 include = [
     "/python",
-    "/proto/cokuyo",
+    "/proto/lirays",
     "/proto/LICENSE",
     "/CHANGELOG.md",
     "/hatch_build.py",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["python/cokuyo"]
-artifacts = ["python/cokuyo/_protocol.py"]
+packages = ["python/lirays"]
+artifacts = ["python/lirays/_protocol.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 88
-extend-exclude = ["proto", "python/cokuyo/_protocol.py"]
+extend-exclude = ["proto", "python/lirays/_protocol.py"]
 src = ["python", "tests"]
 
 [tool.ruff.lint]

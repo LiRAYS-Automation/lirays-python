@@ -13,14 +13,14 @@ import threading
 import time
 from typing import TYPE_CHECKING, Any, TypeVar
 
-from cokuyo._errors import ClosedError, InvalidError
+from lirays._errors import ClosedError, InvalidError
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine
 
 T = TypeVar("T")
 
-LOG = logging.getLogger("cokuyo")
+LOG = logging.getLogger("lirays")
 
 IS_WINDOWS = sys.platform == "win32"
 
@@ -78,7 +78,7 @@ class _EngineLoop(_Loop):
                 # The loop has ended, and nobody waits.
                 return
 
-        threading.Thread(target=find, name="cokuyo-names", daemon=True).start()
+        threading.Thread(target=find, name="lirays-names", daemon=True).start()
         return await done
 
 
@@ -93,7 +93,7 @@ class Engine:
         self.loop.set_exception_handler(self._failed)
         self._endings: set[Callable[[], None]] = set()
         self._tasks: set[asyncio.Task[Any]] = set()
-        self._thread = threading.Thread(target=self._run, name="cokuyo", daemon=True)
+        self._thread = threading.Thread(target=self._run, name="lirays", daemon=True)
         self._thread.start()
 
     def _run(self) -> None:

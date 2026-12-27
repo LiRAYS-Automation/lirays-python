@@ -7,23 +7,23 @@ from pathlib import Path
 import pytest
 from grpc_tools import protoc
 
-import cokuyo
+import lirays
 
 PROTO = Path(__file__).parent.parent / "proto"
 
 
-MESSAGES = tempfile.TemporaryDirectory(prefix="cokuyo-messages")
+MESSAGES = tempfile.TemporaryDirectory(prefix="lirays-messages")
 
 
 def write_messages(folder):
     """Write the messages of the protocol from its definitions, for the servers."""
-    files = [str(file) for file in PROTO.glob("cokuyo/v1/*.proto")]
+    files = [str(file) for file in PROTO.glob("lirays/v1/*.proto")]
     files += [str(file) for file in PROTO.glob("google/api/*.proto")]
     includes = [f"-I{PROTO}", f"-I{Path(protoc.__file__).parent / '_proto'}"]
     assert protoc.main(["protoc", *includes, f"--python_out={folder}", *files]) == 0
     sys.path.insert(0, str(folder))
-    # They are in the package `cokuyo.v1`.
-    cokuyo.__path__.append(str(Path(folder) / "cokuyo"))
+    # They are in the package `lirays.v1`.
+    lirays.__path__.append(str(Path(folder) / "lirays"))
 
 
 # The tests import them at their beginning.
@@ -68,5 +68,5 @@ def person(script):
 @pytest.fixture
 def oven(script):
     """Log in at that server as an External driver."""
-    with cokuyo.connect_driver(script.address, token="token") as driver:
+    with lirays.connect_driver(script.address, token="token") as driver:
         yield driver

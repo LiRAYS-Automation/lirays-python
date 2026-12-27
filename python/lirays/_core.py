@@ -7,11 +7,11 @@ import time
 import weakref
 from typing import TYPE_CHECKING, Any, TypeVar
 
-from cokuyo import _protocol as wire
-from cokuyo._alarm_list import AlarmList
-from cokuyo._auth import Auth
-from cokuyo._engine import engine, now
-from cokuyo._errors import (
+from lirays import _protocol as wire
+from lirays._alarm_list import AlarmList
+from lirays._auth import Auth
+from lirays._engine import engine, now
+from lirays._errors import (
     AlarmsError,
     ClosedError,
     Error,
@@ -22,25 +22,25 @@ from cokuyo._errors import (
     read_error,
     server_error,
 )
-from cokuyo._events import EventPages, Verified, read_event, read_problem
-from cokuyo._every import Commands, Every
-from cokuyo._feed import MAX_ITEMS, Followed, Names, each, seconds, variables_error
-from cokuyo._history import HistoryFile, HistoryValues, in_utc, read_past
-from cokuyo._latest import Latest
-from cokuyo._live import PATIENCE, Live
-from cokuyo._publisher import MAX_READINGS, Item, readings, wire_data
-from cokuyo._rest import Http, Server
-from cokuyo._tls import Tls
-from cokuyo._values import Reading, Stored, read_time, read_value
-from cokuyo._wire import Message, varint
+from lirays._events import EventPages, Verified, read_event, read_problem
+from lirays._every import Commands, Every
+from lirays._feed import MAX_ITEMS, Followed, Names, each, seconds, variables_error
+from lirays._history import HistoryFile, HistoryValues, in_utc, read_past
+from lirays._latest import Latest
+from lirays._live import PATIENCE, Live
+from lirays._publisher import MAX_READINGS, Item, readings, wire_data
+from lirays._rest import Http, Server
+from lirays._tls import Tls
+from lirays._values import Reading, Stored, read_time, read_value
+from lirays._wire import Message, varint
 
 if TYPE_CHECKING:
     from collections.abc import Coroutine, Iterable
 
-    from cokuyo._auth import Login
-    from cokuyo._events import Event
-    from cokuyo._history import Past
-    from cokuyo._values import Connection, Data, Variable
+    from lirays._auth import Login
+    from lirays._events import Event
+    from lirays._history import Past
+    from lirays._values import Connection, Data, Variable
 
 T = TypeVar("T")
 A = TypeVar("A", bound=Message)

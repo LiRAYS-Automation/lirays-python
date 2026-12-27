@@ -9,7 +9,7 @@ import os
 import sys
 from pathlib import Path
 
-import cokuyo
+import lirays
 
 FILE = Path("count.json")
 
@@ -17,16 +17,16 @@ FILE = Path("count.json")
 def main() -> None:
     """Count the changes of the variable of the command line until Ctrl+C."""
     count, last_seq = json.loads(FILE.read_text()) if FILE.exists() else (0, None)
-    with cokuyo.connect(
-        os.environ["COKUYO_ADDRESS"],
-        token=os.environ["COKUYO_TOKEN"],
-        key=os.environ.get("COKUYO_KEY"),
+    with lirays.connect(
+        os.environ["LIRAYS_ADDRESS"],
+        token=os.environ["LIRAYS_TOKEN"],
+        key=os.environ.get("LIRAYS_KEY"),
     ) as plant:
         following = plant.follow_every(sys.argv[1], after=last_seq)
         for news in following:
-            if isinstance(news, cokuyo.Batch):
+            if isinstance(news, lirays.Batch):
                 count += len(news.changes)
-            elif isinstance(news, cokuyo.Gap):
+            elif isinstance(news, lirays.Gap):
                 print(f"some may be missing to {news.through_seq}")
             # Both together, so that a power cut never leaves one without the other.
             kept = FILE.with_suffix(".next")

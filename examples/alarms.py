@@ -3,15 +3,15 @@
 import os
 import sys
 
-import cokuyo
+import lirays
 
 
 def main() -> None:
     """Follow the alarms of the folder of the command line until Ctrl+C."""
-    with cokuyo.connect(
-        os.environ["COKUYO_ADDRESS"],
-        token=os.environ["COKUYO_TOKEN"],
-        key=os.environ.get("COKUYO_KEY"),
+    with lirays.connect(
+        os.environ["LIRAYS_ADDRESS"],
+        token=os.environ["LIRAYS_TOKEN"],
+        key=os.environ.get("LIRAYS_KEY"),
     ) as plant:
         alarms = plant.follow_alarms(*sys.argv[1:2])
         for news in alarms:

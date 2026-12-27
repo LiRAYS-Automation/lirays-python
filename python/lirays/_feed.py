@@ -7,8 +7,8 @@ import threading
 import time
 from typing import TYPE_CHECKING, Generic, TypeVar
 
-from cokuyo._engine import WAIT
-from cokuyo._errors import (
+from lirays._engine import WAIT
+from lirays._errors import (
     Error,
     InvalidError,
     ServerError,
@@ -22,9 +22,9 @@ from cokuyo._errors import (
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-    from cokuyo import _protocol as wire
-    from cokuyo._live import Live
-    from cokuyo._values import Variable
+    from lirays import _protocol as wire
+    from lirays._live import Live
+    from lirays._values import Variable
 
 N = TypeVar("N")
 

@@ -5,10 +5,10 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
-from cokuyo import _protocol as wire
+from lirays import _protocol as wire
 
 if TYPE_CHECKING:
-    from cokuyo._values import Variable
+    from lirays._values import Variable
 
 
 class Error(Exception):
@@ -92,7 +92,7 @@ class UntrustedError(Error):
     """The certificate of the server is not trusted.
 
     Whoever knows the server can compare the fingerprint of its key with the one
-    that ``cokuyo-server init`` showed, and trust it with the ``key`` of `connect`.
+    that ``lirays-server init`` showed, and trust it with the ``key`` of `connect`.
     """
 
     def __init__(self, text: str, fingerprint: str) -> None:
@@ -115,7 +115,7 @@ class InvalidError(Error, ValueError):
 
 
 class NotUnderstoodError(Error):
-    """What answers is not a Cokuyo server, or is one that is too new."""
+    """What answers is not a LiRAYS server, or is one that is too new."""
 
 
 class ReplacedError(Error):

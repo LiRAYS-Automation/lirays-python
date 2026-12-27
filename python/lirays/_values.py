@@ -7,13 +7,13 @@ from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import TYPE_CHECKING, Literal, TypeAlias
 
-from cokuyo import _protocol as wire
-from cokuyo._errors import InvalidError
+from lirays import _protocol as wire
+from lirays._errors import InvalidError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from cokuyo._errors import Error, ServerError
+    from lirays._errors import Error, ServerError
 
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 

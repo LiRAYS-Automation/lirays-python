@@ -9,8 +9,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Generic, TypeAlias, TypeVar
 
-from cokuyo._errors import ClosedError, InvalidError
-from cokuyo._values import read_data, read_quality, read_time, read_value
+from lirays._errors import ClosedError, InvalidError
+from lirays._values import read_data, read_quality, read_time, read_value
 
 if TYPE_CHECKING:
     import os
@@ -19,9 +19,9 @@ if TYPE_CHECKING:
 
     from typing_extensions import Self
 
-    from cokuyo import _protocol as wire
-    from cokuyo._core import Core
-    from cokuyo._values import Data, Quality, Value
+    from lirays import _protocol as wire
+    from lirays._core import Core
+    from lirays._values import Data, Quality, Value
 
 P = TypeVar("P")
 

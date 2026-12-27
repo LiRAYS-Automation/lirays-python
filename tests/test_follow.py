@@ -6,8 +6,8 @@ import time
 
 import pytest
 
-import cokuyo
-from cokuyo import Batch, Gap, Lost, Start, Update
+import lirays
+from lirays import Batch, Gap, Lost, Start, Update
 
 
 def test_the_last_value(plant, client):
@@ -24,12 +24,12 @@ def test_the_last_value(plant, client):
         assert (lost.name, lost.error.code) == ("/north/speed", "NOT_FOUND")
         plant.remove(2)
         assert isinstance(line.next(5), Lost)
-        with pytest.raises(cokuyo.NothingLeftError):
+        with pytest.raises(lirays.NothingLeftError):
             next(line)
 
 
 def test_a_cut_is_shown_and_logged(plant, client, caplog):
-    caplog.set_level(logging.INFO, "cokuyo")
+    caplog.set_level(logging.INFO, "lirays")
     line = client.follow("/north/speed")
     assert next(line).is_current
     assert client.connection.state == "open"
@@ -84,11 +84,11 @@ def test_goes_on_after_a_restart(plant, client):
 
 def test_none_is_followed_when_one_cannot_be(client):
     for follow in (client.follow, client.follow_every):
-        with pytest.raises(cokuyo.VariablesError) as caught:
+        with pytest.raises(lirays.VariablesError) as caught:
             follow(["/north/speed", "/north/none"])
         [(name, error)] = caught.value.refused
         assert (name, error.code) == ("/north/none", "NOT_FOUND")
-        with pytest.raises(cokuyo.InvalidError):
+        with pytest.raises(lirays.InvalidError):
             follow([])
 
 
@@ -105,7 +105,7 @@ def test_closing_it_from_another_thread_ends_the_for(plant, what):
         thread.join(5)
         assert not thread.is_alive()
         assert len(seen) == 1
-        with pytest.raises(cokuyo.ClosedError):
+        with pytest.raises(lirays.ClosedError):
             line.next()
         assert list(line) == []
 

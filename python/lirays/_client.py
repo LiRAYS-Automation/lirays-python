@@ -7,8 +7,8 @@ from datetime import datetime, timedelta
 from numbers import Integral, Real
 from typing import TYPE_CHECKING, Generic, Literal, TypeVar, overload
 
-from cokuyo import _protocol as wire
-from cokuyo._alarms import (
+from lirays import _protocol as wire
+from lirays._alarms import (
     ActiveAlarm,
     Alarm,
     AlarmNews,
@@ -16,10 +16,10 @@ from cokuyo._alarms import (
     ids,
     seen,
 )
-from cokuyo._auth import Login
-from cokuyo._core import Core
-from cokuyo._errors import ClosedError, InvalidError
-from cokuyo._events import (
+from lirays._auth import Login
+from lirays._core import Core
+from lirays._errors import ClosedError, InvalidError
+from lirays._events import (
     AlarmPriority,
     Event,
     EventFilter,
@@ -30,9 +30,9 @@ from cokuyo._events import (
     priority_named,
     search,
 )
-from cokuyo._feed import seconds
-from cokuyo._history import HistoryFile, HistoryValues, Moment, Past, moment
-from cokuyo._values import (
+from lirays._feed import seconds
+from lirays._history import HistoryFile, HistoryValues, Moment, Past, moment
+from lirays._values import (
     EPOCH,
     CommandNews,
     Connection,
@@ -51,9 +51,9 @@ if TYPE_CHECKING:
 
     from typing_extensions import Self, Unpack
 
-    from cokuyo._alarm_list import AlarmList
-    from cokuyo._every import Every
-    from cokuyo._feed import Followed
+    from lirays._alarm_list import AlarmList
+    from lirays._every import Every
+    from lirays._feed import Followed
 
 N = TypeVar("N")
 
@@ -100,7 +100,7 @@ def connect(  # noqa: PLR0913
         authorities: Trusts the servers whose certificate one of these authorities
             signed, in PEM, instead of those that the operating system trusts.
         key: Trusts only the server whose key has this fingerprint, whatever its
-            certificate says. ``cokuyo-server init`` shows it, and so does
+            certificate says. ``lirays-server init`` shows it, and so does
             `UntrustedError`.
 
     Raises:
@@ -668,7 +668,7 @@ class Client(_Connected):
 class Driver(_Connected):
     """The program of an External driver at work. It comes from `connect_driver`.
 
-    It gives Cokuyo the values that it reads from a machine or a system, and takes
+    It gives LiRAYS the values that it reads from a machine or a system, and takes
     there what people and other programs write. It uses only the variables in the
     table of its driver. For the rest there is `Client`, with an account.
 

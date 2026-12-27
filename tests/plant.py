@@ -6,7 +6,7 @@ import threading
 import time
 
 from aiohttp import WSMsgType, web
-from cokuyo.v1 import (
+from lirays.v1 import (
     active_alarms_pb2,
     auth_service_pb2,
     error_pb2,
@@ -16,7 +16,7 @@ from cokuyo.v1 import (
     values_pb2,
 )
 
-import cokuyo
+import lirays
 
 SOURCE_TIME = 1_700_000_000_123_456
 
@@ -65,10 +65,10 @@ class Plant:
         self._loop.close()
 
     def connect(self, token="token of the line", **more):
-        return cokuyo.connect(self.address, token=token, **more)
+        return lirays.connect(self.address, token=token, **more)
 
     def connect_driver(self, token="token of the oven", **more):
-        return cokuyo.connect_driver(self.address, token=token, **more)
+        return lirays.connect_driver(self.address, token=token, **more)
 
     def _do(self, action):
         done = asyncio.run_coroutine_threadsafe(action, self._loop)

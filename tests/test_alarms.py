@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-import cokuyo
+import lirays
 
 ANA = {"name": "Ana", "kind": "EVENT_AUTHOR_KIND_USER"}
 DONE = {}
@@ -16,7 +16,7 @@ BEFORE = {"already_done": True}
 @pytest.fixture
 def alarm(client):  # noqa: ARG001
     """Give the message of an alarm, once it is made."""
-    from cokuyo.v1.active_alarms_pb2 import ActiveAlarm  # noqa: PLC0415
+    from lirays.v1.active_alarms_pb2 import ActiveAlarm  # noqa: PLC0415
 
     return ActiveAlarm
 
@@ -65,7 +65,7 @@ def test_the_list_is_kept_also_after_a_cut(plant, client, active):
         assert [alarm.priority for alarm in alarms.next(5).gone] == ["critical"]
         plant.is_down = True
         plant.cut()
-        assert alarms.next(5) == cokuyo.AlarmNews((), (), is_current=False)
+        assert alarms.next(5) == lirays.AlarmNews((), (), is_current=False)
         assert ids(alarms.list) == [2, 1]
         plant.alarms = {1: plant.alarms[1], 4: active(4, 8)}
         plant.is_down = False
@@ -108,7 +108,7 @@ def test_the_list_is_there_while_another_thread_waits(plant, client, active):
 def test_what_is_done_with_them(plant, client):
     conflict = {"code": "CONFLICT", "message": "it is active again"}
     plant.alarm_results = [DONE, BEFORE, {"error": conflict}]
-    with pytest.raises(cokuyo.AlarmsError) as caught:
+    with pytest.raises(lirays.AlarmsError) as caught:
         client.acknowledge([(1, 5), (2, 6), (3, 7)], comment="On my way")
     [(number, why)] = caught.value.refused
     assert (number, why.code) == (3, "CONFLICT")
@@ -131,13 +131,13 @@ def test_what_is_done_with_them(plant, client):
     client.put_back_in_service([5])
     assert plant.asked[-1].put_back_in_service.alarms == [5]
     plant.is_silent = True
-    with pytest.raises(cokuyo.WriteUnknownError):
+    with pytest.raises(lirays.WriteUnknownError):
         client.unshelve([4], give_up_after=0.1)
 
 
 def test_what_cannot_be_is_said(client):
-    with pytest.raises(cokuyo.InvalidError):
+    with pytest.raises(lirays.InvalidError):
         client.follow_alarms(min_priority="urgent")
-    with pytest.raises(cokuyo.InvalidError):
+    with pytest.raises(lirays.InvalidError):
         client.unshelve(range(10_001))
     client.unshelve([])

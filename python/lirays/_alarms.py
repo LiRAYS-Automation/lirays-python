@@ -5,9 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, TypeAlias, cast
 
-from cokuyo import _protocol as wire
-from cokuyo._events import AlarmPriority, EventAuthor, read_author, short
-from cokuyo._values import Value, read_time, read_value
+from lirays import _protocol as wire
+from lirays._events import AlarmPriority, EventAuthor, read_author, short
+from lirays._values import Value, read_time, read_value
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

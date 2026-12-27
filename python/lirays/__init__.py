@@ -1,11 +1,11 @@
-"""Client of the Cokuyo SCADA platform.
+"""Client of the LiRAYS Scada platform.
 
 A program connects once, and the SDK takes care of the cuts of the network: it
 connects again, follows the same variables and catches up.
 
-    import cokuyo
+    import lirays
 
-    with cokuyo.connect("https://planta-norte", token=token) as plant:
+    with lirays.connect("https://planta-norte", token=token) as plant:
         plant.write("/north/pump1/start", True)
         for news in plant.follow("/north/line1/temperature"):
             print(news)
@@ -20,11 +20,11 @@ connects again, follows the same variables and catches up.
 - `Client.follow_alarms` gives the alarms that need attention, and `Client.acknowledge`
   says that somebody takes care of them.
 
-A program that reads a machine or a system by itself and gives its values to Cokuyo is a
+A program that reads a machine or a system by itself and gives its values to LiRAYS is a
 `Driver` instead, which comes from `connect_driver`.
 """
 
-from cokuyo._alarms import (
+from lirays._alarms import (
     ActiveAlarm,
     Alarm,
     AlarmAcknowledgement,
@@ -34,7 +34,7 @@ from cokuyo._alarms import (
     AlarmShelving,
     SeenAlarm,
 )
-from cokuyo._client import (
+from lirays._client import (
     Client,
     Commands,
     Driver,
@@ -44,7 +44,7 @@ from cokuyo._client import (
     connect,
     connect_driver,
 )
-from cokuyo._errors import (
+from lirays._errors import (
     AlarmsError,
     ClosedError,
     Error,
@@ -60,7 +60,7 @@ from cokuyo._errors import (
     VariablesError,
     WriteUnknownError,
 )
-from cokuyo._events import (
+from lirays._events import (
     AlarmPriority,
     ChainProblem,
     Event,
@@ -72,7 +72,7 @@ from cokuyo._events import (
     EventPages,
     Verified,
 )
-from cokuyo._history import (
+from lirays._history import (
     HistoryFile,
     HistoryGap,
     HistoryInterval,
@@ -81,7 +81,7 @@ from cokuyo._history import (
     Moment,
     Past,
 )
-from cokuyo._values import (
+from lirays._values import (
     Batch,
     Change,
     Command,
@@ -100,7 +100,7 @@ from cokuyo._values import (
     Value,
     Variable,
 )
-from cokuyo._version import __version__
+from lirays._version import __version__
 
 __all__ = [
     "ActiveAlarm",
